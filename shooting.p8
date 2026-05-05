@@ -14,6 +14,10 @@ function _init()
   boss = nil
   boss_bullets = {}
   boss_cleared = false
+  clear_msg_timer = 0
+
+  -- 連射制限タイマー
+  fire_timer = 0
 
   -- 背景の星
   stars = {}
@@ -37,9 +41,11 @@ function _update()
   if btn(2) and py > 5   then py -= 1.5 end
   if btn(3) and py < 123 then py += 1.5 end
 
-  -- Zキーで弾を撃つ
-  if btnp(4) then
+  -- Zキーで弾を撃つ（15フレームに1発まで）
+  if fire_timer > 0 then fire_timer -= 1 end
+  if btn(4) and fire_timer <= 0 then
     add(bullets, {x=px, y=py-6})
+    fire_timer = 15
   end
 
   -- 自機の弾を動かす
@@ -87,6 +93,7 @@ function _update()
           boss = nil
           boss_cleared = true
           boss_bullets = {}
+          clear_msg_timer = 180
           score += 100
         end
         break
@@ -197,8 +204,9 @@ function _draw()
     circfill(bb.x, bb.y, 2, 10)
   end
 
-  -- ボスクリア後のメッセージ
-  if boss_cleared and boss == nil then
+  -- ボスクリア後のメッセージ（3秒間だけ表示）
+  if clear_msg_timer > 0 then
+    clear_msg_timer -= 1
     print("boss cleared! +100", 20, 20, 10)
   end
 
