@@ -13,7 +13,7 @@ function _init()
   boss = nil
   boss_bullets = {}
   clear_msg_timer = 0
-  next_boss_score = 100
+  boss_timer = 0  -- ボス出現までのカウンター
 
   lives = 3
   exploding = false
@@ -88,8 +88,13 @@ function _update()
     if b.y < 0 then del(bullets, b) end
   end
 
-  if score >= next_boss_score and boss == nil then
+  -- ボス不在のときだけタイマーを進める
+  if boss == nil then boss_timer += 1 end
+
+  -- 300回（約10秒）経ったらボス登場
+  if boss_timer >= 300 and boss == nil then
     enemies = {}
+    boss_timer = 0
     boss = {
       x=64, y=20,
       hp=20, maxhp=20,
@@ -125,7 +130,7 @@ function _update()
           boss_bullets = {}
           clear_msg_timer = 180
           score += 100
-          next_boss_score += 150
+          boss_timer = 0  -- タイマーをリセットして次のボスまで10秒待つ
           sfx(3, 1)  -- ボスクリア音（チャンネル1）
         end
         break
